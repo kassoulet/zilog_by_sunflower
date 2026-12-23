@@ -2,7 +2,7 @@
 from ghidra.app.decompiler import DecompInterface
 from ghidra.util.task import ConsoleTaskMonitor
 import os
-S='/tmp/claude-1000/-home-gautier-SynologyDrive-code-current-demos-zilog/30d78e4d-6a5d-45da-a815-458c6cbb7835/scratchpad/'
+S=os.path.expanduser('~/tmp/claude/claude-1000/-home-gautier-SynologyDrive-code-current-demos-zilog/30d78e4d-6a5d-45da-a815-458c6cbb7835/scratchpad/')
 af=currentProgram.getAddressFactory().getDefaultAddressSpace()
 fm=currentProgram.getFunctionManager()
 for l in open(S+'funcs.txt'):

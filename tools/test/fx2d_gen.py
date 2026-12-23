@@ -32,7 +32,7 @@ class Orig(_Orig):
             uc.mem_write(d, bytes(uc.mem_read(s_, n))); self._ret(uc)
         else: super()._code(uc, addr, size, ud)
 
-SCR = os.environ.get('FX2D_SCRATCH', '/tmp/fx2d_scratch')
+SCR = os.environ.get('FX2D_SCRATCH', os.path.expanduser('~/tmp/claude/fx2d_scratch'))
 os.makedirs(SCR, exist_ok=True)
 AS = os.path.join(SCR, 'assets.json')
 subprocess.check_call(['node', os.path.join(HERE, 'fx2d_assets.mjs'), AS])

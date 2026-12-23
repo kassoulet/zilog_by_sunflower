@@ -24,7 +24,7 @@ class Orig(_Orig):
         else: super()._code(uc, addr, size, ud)
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'tools', 'out', '3d_vectors.json')
-SCR = os.environ.get('Z3D_SCRATCH', '/tmp/z3d_scratch'); os.makedirs(SCR, exist_ok=True)
+SCR = os.environ.get('Z3D_SCRATCH', os.path.expanduser('~/tmp/claude/z3d_scratch')); os.makedirs(SCR, exist_ok=True)
 AS = os.path.join(SCR, 'assets.json')
 subprocess.check_call(['node', os.path.join(HERE, '3d_assets.mjs'), AS])
 ASSETS = {k: dict(v, px=base64.b64decode(v['px'])) for k, v in json.load(open(AS)).items()}

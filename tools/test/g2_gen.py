@@ -16,7 +16,7 @@ class Orig(_Orig):
             uc.reg_write(UC_X86_REG_EAX, (x > y) - (x < y) & 0xffffffff); self._ret(uc)
         else: super()._code(uc, addr, size, ud)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'tools', 'out', 'g2_vectors.json')
-SCR = '/tmp/z3d_scratch'; os.makedirs(SCR, exist_ok=True); AS = os.path.join(SCR, 'assets.json')
+SCR = os.path.expanduser('~/tmp/claude/z3d_scratch'); os.makedirs(SCR, exist_ok=True); AS = os.path.join(SCR, 'assets.json')
 if not os.path.exists(AS): subprocess.check_call(['node', os.path.join(HERE, '3d_assets.mjs'), AS])
 ASSETS = {k: dict(v, px=base64.b64decode(v['px'])) for k, v in json.load(open(AS)).items()}
 rnd = random.Random(7); b64 = lambda b: base64.b64encode(bytes(b)).decode()

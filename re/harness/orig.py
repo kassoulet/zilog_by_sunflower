@@ -1,6 +1,6 @@
 """Run functions of the ORIGINAL ZILOG.EXE (unpacked image) under Unicorn, for differential testing of the JS port.
 
-  S=/tmp/claude-1000/-home-gautier-SynologyDrive-code-current-demos-zilog/30d78e4d-6a5d-45da-a815-458c6cbb7835/scratchpad
+  S=~/tmp/claude/claude-1000/-home-gautier-SynologyDrive-code-current-demos-zilog/30d78e4d-6a5d-45da-a815-458c6cbb7835/scratchpad
   $S/v/bin/python  your_test.py          (venv has unicorn + capstone)
 
 Usage:
