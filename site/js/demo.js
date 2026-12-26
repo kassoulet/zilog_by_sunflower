@@ -23,6 +23,7 @@ export const demo = {
   frame(rgba, s) {
     const pos = tl.positionAt(s.t), si = SCENES.findIndex(x => pos.order >= x.start && pos.order < x.end);
     const ticks = Math.floor(s.t * 70), sy = tl.syncAt ? tl.syncAt(s.t) : { value: 0, count: 0 };
+    if (si === cur && ticks === env.st.ticks) return;    // the original waits for a tick change (0x10061): a display faster than 70 Hz shows the same picture again
     if (si !== cur && si >= 0) enter(si, ticks);
     setFrame(env, ticks, pos.order, pos.row, sy.value, sy.count);
     try { if (si >= 0) mods[si]?.frame(env.st); } catch (e) { console.error('frame scene', si, e); }
