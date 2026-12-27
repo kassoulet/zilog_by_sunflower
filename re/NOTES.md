@@ -49,3 +49,12 @@ Each scene is `site/js/scenes/sceneN.js` exporting `createScene(env)` -> `{name,
 
 ## Displays faster than 70 Hz (2026-12-26)
 The prologue 0x10061 waits for a tick change, the player did not: on a display above 70 Hz it ran a scene's frame again in the same tick with dt = 1, so fades and slides ran too fast there. `site/js/demo.js` now skips a frame whose tick has not changed. In node, 210 ticks of each of the 11 scenes at one and at two calls per tick give the same pictures (7 samples per scene, scenes 4, 8, 10 in a fresh process), except one sample of scene 4: probably the music row, which is read at a slightly different moment; not checked further. Before, scenes 0, 1, 2, 3, 4 and 6 differed (8 and 10 not told apart from leftover state).
+
+## A picture clock without steps (2026-12-27)
+At 60 Hz the player showed 52.6 to 54.3 new ticks/s: `t` was `AudioContext.currentTime`, which Firefox moves by 10.7 or 21.3 ms. `site/js/player.js` now takes `t` from
+`SmoothClock` (`site/js/smoothclock.js`, copied from tribesfi): the refresh's own time, pulled towards the audio clock by 3 per second of the distance; restarted at play, at a jump and at the end;
+used only while the context is running, and `t` never goes back while playing. The rule "a scene's frame only when the tick changes" in `demo.js` is untouched, as are the scenes.
+`tools/fftest.mjs` is new: all passed at 60 Hz and at `--hz=144` (60.0 and 69.3 to 70.2 new ticks/s); against the version before (1ab4966) every scene fails at 60 Hz. At 144 Hz it passes (69.1 to 70.3): the steps only cost pictures on slower screens.
+Found, not changed: `UsmPlayer.seek` in the worklet holds the audio clock for 50 to 70 ms on a jump to 150 s (old player too: 1.94 s of sound in 2.00 s); the music starts at the row's beginning, `base` is set to the exact time,
+so after a jump inside a row the music is late by the part of the row before it (read in the code, not measured).
+Not run: the Unicorn differential tests in `tools/test/` (nothing they cover changed).

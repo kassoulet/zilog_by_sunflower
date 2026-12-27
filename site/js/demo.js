@@ -37,6 +37,7 @@ export const demo = {
       node.port.postMessage({ bytes: ana }); this.ready = true; this.base = 0;
     },
       get time() { return this.ready ? Math.min(END, this.base + this.ctx.currentTime) : 0; },
+      get running() { return this.ctx?.state === 'running'; },
       resume(t = 0) { if (!this.ready) return this.init().then(() => { this.seek(t); this.resume(t); }); this.node.port.postMessage({ playing: true }); this.ctx.resume(); },
       suspend() { this.node?.port.postMessage({ playing: false }); this.ctx?.suspend(); },
       seek(t) { if (!this.ready) return; const p = tl.positionAt(t); this.node.port.postMessage({ seek: { order: p.order, row: p.row } }); this.base = t - this.ctx.currentTime; } };
