@@ -1,5 +1,16 @@
 # ZILOG — a 1999 DOS demo, reverse-engineered to JavaScript
 
+<!-- screenshots -->
+<p align="center">
+<a href="https://kassoulet.github.io/zilog_by_sunflower/"><img src="figures/screenshots/1.webp" width="24%" alt="Screenshot 1"></a>
+<a href="https://kassoulet.github.io/zilog_by_sunflower/"><img src="figures/screenshots/2.webp" width="24%" alt="Screenshot 2"></a>
+<a href="https://kassoulet.github.io/zilog_by_sunflower/"><img src="figures/screenshots/3.webp" width="24%" alt="Screenshot 3"></a>
+<a href="https://kassoulet.github.io/zilog_by_sunflower/"><img src="figures/screenshots/4.webp" width="24%" alt="Screenshot 4"></a>
+</p>
+
+Pictures of the web port. [Play it in the browser](https://kassoulet.github.io/zilog_by_sunflower/).
+<!-- /screenshots -->
+
 Port of **ZILOG** by *Sunflower* (mrock, falcon, visualize, voomie) — a 32-bit DOS demo (PMODE/W, Watcom C, x87 software 3D at 320×200 true colour).
 Playable in the browser, with an explainer page (retro context, scene-by-scene notes, asm inner loops, 3D engine).
 
