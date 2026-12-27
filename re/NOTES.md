@@ -55,6 +55,17 @@ At 60 Hz the player showed 52.6 to 54.3 new ticks/s: `t` was `AudioContext.curre
 `SmoothClock` (`site/js/smoothclock.js`, copied from tribesfi): the refresh's own time, pulled towards the audio clock by 3 per second of the distance; restarted at play, at a jump and at the end;
 used only while the context is running, and `t` never goes back while playing. The rule "a scene's frame only when the tick changes" in `demo.js` is untouched, as are the scenes.
 `tools/fftest.mjs` is new: all passed at 60 Hz and at `--hz=144` (60.0 and 69.3 to 70.2 new ticks/s); against the version before (1ab4966) every scene fails at 60 Hz. At 144 Hz it passes (69.1 to 70.3): the steps only cost pictures on slower screens.
-Found, not changed: `UsmPlayer.seek` in the worklet holds the audio clock for 50 to 70 ms on a jump to 150 s (old player too: 1.94 s of sound in 2.00 s); the music starts at the row's beginning, `base` is set to the exact time,
-so after a jump inside a row the music is late by the part of the row before it (read in the code, not measured).
+Found: a jump holds the audio clock for 50 to 70 ms, and the music starts near its row, not at the time. Corrected in the next entry.
 Not run: the Unicorn differential tests in `tools/test/` (nothing they cover changed).
+
+## Music and picture together (2026-12-27)
+Measured by samples (recorder worklet in the page, exact match in an uninterrupted `UsmPlayer` run): the music was 40 ms ahead of the picture from the start, 43 to 89 ms after jumps (ahead, not behind, as the
+entry above first said from reading the code). `seek(order, row)` leaves out the two silent blocks (2 x 884 frames) of the original's double buffer and stops after the row has begun; each pause added what
+the worklet and the context stopped apart. The first long jump replays all blocks from the start on the audio thread (about 75 ms for the whole song in node, no sound made).
+* `seekSample(sec)`: block n >= 2 of the output is made by IRQ n - 1; replay to it silently, mix it, start inside it. The silent replay is sample exact (0 of 17680 samples differ at 8 places). `prepare()` keeps `save()`
+  states every 5 s, so a jump replays at most 5 s.
+* `at` in the message is the audio clock the time belongs to; the worklet takes `t + currentTime - at`. The worklet has no `playing` any more: it plays when the context runs, so a pause cannot shift it.
+* `player.js` now smooths the audio clock itself and keeps it over a jump (`audioClock()`). When the clock was restarted at every jump, its first reading could be up to 21 ms old: 7 to 16 ms off in the first 0.3 s.
+* The picture no longer runs ahead after a late jump: 6 ms at worst after the one to 150 s (58 to 73 before), so the test's limit is back to 0.05 s.
+* `tools/fftest.mjs` all passed at 60 Hz and `--hz=144`, `run_usm.sh --no-gen` passed; canvas of 80 pictures = 1ab4966.
+* Kept: `seek(order, row)` and `seekTime`, used by the node tests only.

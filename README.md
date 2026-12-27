@@ -33,12 +33,25 @@ Measured in every scene for 3 s in muted headless Firefox (`node tools/fftest.mj
 | new ticks shown per second | before | now |
 |---|---|---|
 | 60 Hz | 52.6 to 54.3 | 60.0 |
-| simulated 144 Hz (`--hz=144`) | 69.1 to 70.3 | 69.3 to 70.2 |
+| simulated 144 Hz (`--hz=144`) | 69.1 to 70.3 | 70.0 to 70.2 |
 
 * No new picture inside a tick at either rate, and no step back while playing. Scene 0 changes its picture only 20 to 24 times a second.
-* The picture is 2.5 ms or less from the audio clock on average per scene, 28 ms at worst, except for the second after a jump into a late scene: preparing the music there
-  stops the audio clock for 50 to 70 ms (before too), and the picture runs up to 73 ms ahead until it is pulled back.
-* When the sound stops, the picture waits. After a jump the picture is at the asked time; the music starts at the beginning of its row, so it can be up to a row off (as before, not measured).
+* The picture is 0.3 ms or less from the audio clock on average per scene, 17 ms at worst. When the sound stops, the picture waits.
+
+## Music and picture
+A jump puts the picture and the music at the same time of the music: `UsmPlayer.seekSample` in `site/js/music/usm.js` continues with the very samples an uninterrupted run has there
+(checked for 11 places in `tools/test/usm.test.mjs`), and the worklet adds the time the message to it took. The audio context's clock drives both; pause suspends it.
+Measured on the samples the worklet really puts out in Firefox, compared with an uninterrupted run in node (`node tools/fftest.mjs --music`; 100 % of the samples equal), music minus picture:
+
+| | before | now |
+|---|---|---|
+| from the start | +40 ms | -0.3 to 0.0 ms |
+| 0.1 to 0.4 s after 14 jumps | +43 to +89 ms | -0.6 to +2.3 ms |
+| after five times pause and play | +67 ms | -1.3 to +0.7 ms |
+
+* Before, a jump started the music after the row, without the 40 ms of silence the original's sound buffer puts first, and held the audio clock for 50 to 70 ms on late jumps. Now the player keeps the
+  music's state every 5 s, made once before the first sound.
+* The pictures are the same as before: 80 pictures (16 jumps, and 40 ticks after each) equal byte for byte those of commit 1ab4966 in Firefox.
 * Not checked: Chrome, a real 144 Hz screen, the delay to the loudspeaker (the picture is early by it), and nobody listened.
 
 ## CRT option

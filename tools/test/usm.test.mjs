@@ -142,5 +142,13 @@ console.log(`ok  timeline: order/row identical to the original for all ${T.nbloc
   assert.ok(r.render(4410).left.some((v) => v !== 0));
   const q = new UsmPlayer(bytes, 44100, { mod }); q.seek(5, 10); assert.equal(q.order, 5); assert.ok(q.row > 10);
   console.log('ok  seek(order,row)');
+  // seekSample: the samples of an uninterrupted run, with and without the kept states, also in the middle of a row and of a block
+  const secs = [0, 0.01, 0.039, 0.05, 4.99, 5.02, 33.333, 61.7, 100.005, 150, 170.2], whole = new UsmPlayer(bytes, 44100, { mod }).render(171 * 44100);
+  const kept = new UsmPlayer(bytes, 44100, { mod }), plain = new UsmPlayer(bytes, 44100, { mod }); kept.prepare();
+  for (const x of [kept, plain]) for (const sec of [...secs].reverse()) {
+    x.seekSample(sec); const got = x.render(20000), at = Math.round(sec * 44100);
+    assert.deepEqual(got.left, whole.left.slice(at, at + 20000), `left at ${sec} s`); assert.deepEqual(got.right, whole.right.slice(at, at + 20000), `right at ${sec} s`);
+  }
+  console.log('ok  seekSample(sec): 11 places, all samples equal an uninterrupted run');
 }
 console.log('all usm tests passed');

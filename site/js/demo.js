@@ -36,11 +36,13 @@ export const demo = {
       const node = this.node = new AudioWorkletNode(ctx, 'usm', { outputChannelCount: [2] }); node.connect(ctx.destination);
       node.port.postMessage({ bytes: ana }); this.ready = true; this.base = 0;
     },
-      get time() { return this.ready ? Math.min(END, this.base + this.ctx.currentTime) : 0; },
+      get clock() { return this.ctx?.currentTime ?? 0; },
+      timeAt(clock) { return this.ready ? Math.min(END, this.base + clock) : 0; },             // the demo's time when the audio clock is at `clock`
+      get time() { return this.timeAt(this.clock); },
       get running() { return this.ctx?.state === 'running'; },
-      resume(t = 0) { if (!this.ready) return this.init().then(() => { this.seek(t); this.resume(t); }); this.node.port.postMessage({ playing: true }); this.ctx.resume(); },
-      suspend() { this.node?.port.postMessage({ playing: false }); this.ctx?.suspend(); },
-      seek(t) { if (!this.ready) return; const p = tl.positionAt(t); this.node.port.postMessage({ seek: { order: p.order, row: p.row } }); this.base = t - this.ctx.currentTime; } };
+      resume(t = 0) { if (!this.ready) return this.init().then(() => { this.seek(t); this.resume(t); }); this.ctx.resume(); },
+      suspend() { this.ctx?.suspend(); },
+      seek(t, at = this.clock) { if (!this.ready) return; this.node.port.postMessage({ seek: { t, at } }); this.base = t - at; } };
     return a;
   },
 };

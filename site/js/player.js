@@ -11,10 +11,12 @@ export class Player {
   }
   get sceneIndex() { return this.scene; }
   now() { return this.audio && this.audio.ready ? this.audio.time : this.t; }
+  // the audio clock at this moment, without its steps; a jump ties the picture and the music to it
+  audioClock() { return this.playing && this.clock.time !== null ? this.clock.time + Math.max(0, performance.now() / 1000 - this.clock.now) : this.audio?.clock; }
   play() { if (this.playing) return; this.playing = true; this.clock.restart(); this.audio?.resume?.(this.t); this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); }
   pause() { this.playing = false; this.audio?.suspend?.(); cancelAnimationFrame(this.raf); }
   toggle() { this.playing ? this.pause() : this.play(); }
-  seek(sec) { this.t = Math.max(0, Math.min(this.demo.duration - 0.01, sec)); this.audio?.seek?.(this.t); this.clock.restart(); this.demo.reset?.(this.t); this.draw(0); }
+  seek(sec) { this.t = Math.max(0, Math.min(this.demo.duration - 0.01, sec)); this.audio?.seek?.(this.t, this.audioClock()); this.demo.reset?.(this.t); this.draw(0); }
   skip(delta = 1) {                                   // next/previous scene
     const s = this.demo.scenes; let i = Math.max(0, this.scene) + delta;
     if (delta < 0 && this.t - this.demo.secOf(s[this.scene].start) > 2) i = this.scene; // first press: restart current scene
@@ -30,9 +32,9 @@ export class Player {
     if (!(this.audio && this.audio.ready)) this.t += dt;
     else {                                             // the audio clock without its steps, never backwards; it stands still while the sound does
       if (!this.audio.running) this.clock.restart();
-      this.t = Math.max(this.t, this.audio.running ? this.clock.at(this.audio.time, now / 1000) : this.audio.time);
+      this.t = Math.max(this.t, this.audio.timeAt(this.audio.running ? this.clock.at(this.audio.clock, now / 1000) : this.audio.clock));
     }
-    if (this.t >= this.demo.duration) { this.t = 0; this.audio?.seek?.(0); this.clock.restart(); this.demo.reset?.(0); }
+    if (this.t >= this.demo.duration) { this.t = 0; this.audio?.seek?.(0, this.audioClock()); this.demo.reset?.(0); }
     this.draw(dt); this.raf = requestAnimationFrame(this.loop);
   };
   draw(dt) {

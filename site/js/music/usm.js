@@ -134,6 +134,8 @@ function expTab(x) {
   return r;
 }
 
+const KEEP = new Set(['bytes', 'mod', 'opts', 'sampleRate', 'marks', 'markStep', 'acc', 'rs', 'blkL', 'blkR']);   // not part of save()
+
 export class UsmPlayer {
   /** @param {Uint8Array} bytes the .u file  @param {number} sampleRate output rate (mixing is always 44100 internally) */
   constructor(bytes, sampleRate = 44100, opts = {}) {
@@ -882,6 +884,32 @@ export class UsmPlayer {
     }
     this.muteMix = false;
     this.outBlock = 2; this.outPos = BLOCK_FRAMES;
+  }
+
+  /** The whole state, or back to one (the module itself is shared, it never changes). */
+  save() {
+    const o = {};
+    for (const [k, v] of Object.entries(this)) if (!KEEP.has(k)) o[k] = ArrayBuffer.isView(v) || Array.isArray(v) ? v.slice() : v;
+    return o;
+  }
+  restore(o) { for (const k in o) { const v = o[k]; this[k] = ArrayBuffer.isView(v) || Array.isArray(v) ? v.slice() : v; } }
+
+  /** Run once through the song without sound and keep the state every `every` seconds, so that seekSample has little to replay. */
+  prepare(every = 5) {
+    const step = Math.round(every * MIX_RATE / BLOCK_FRAMES);
+    this.reset(); this.marks = [this.save()];
+    while (!this.finished) { this.irq(false); if (this.blockNo % step === 0) this.marks.push(this.save()); }
+    this.markStep = step; this.reset();
+  }
+
+  /** Go to second `sec` of the output: what is rendered next is, sample for sample at 44100 Hz, what an uninterrupted run renders there. */
+  seekSample(sec) {
+    const at = Math.max(0, Math.round(sec * MIX_RATE)), block = Math.floor(at / BLOCK_FRAMES), irqs = block - 1;   // block n >= 2 is made by IRQ n - 1
+    if (this.marks) this.restore(this.marks[Math.min(this.marks.length - 1, Math.floor(Math.max(0, irqs - 1) / this.markStep))]); else this.reset();
+    this.rs = { pos: 0, hl: new Float64Array(4), hr: new Float64Array(4), started: false };
+    while (this.blockNo < irqs - 1) this.irq(false);
+    if (irqs > 0) this.irq(true); else { this.blkL.fill(0); this.blkR.fill(0); }
+    this.outBlock = block + 1; this.outPos = at - block * BLOCK_FRAMES;
   }
 
   /** Fast sequencer-only pass (no envelopes, no mixing).  Records the order/row visible after every IRQ block.
